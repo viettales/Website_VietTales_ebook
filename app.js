@@ -1229,7 +1229,7 @@ function reset(){
   $('story-audio').value='';
 }
 
-function edit(id){
+async function edit(id){
   let s=stories.find(x=>x.id===id);
   if(!s)return;
 
@@ -1239,15 +1239,14 @@ function edit(id){
   $('story-name').value=s.title;
   $('story-category').value=s.category;
   $('story-summary').value=s.summary||'';
-  
-$('story-region').value=s.region||'';
-$('story-map-mode').value=s.map_mode||'none';
-$('story-place-name').value=s.place_name||'';
-$('story-ward').value=s.ward||'';
-$('story-street').value=s.street||'';
-$('story-latitude').value=s.latitude??'';
-$('story-longitude').value=s.longitude??'';
 
+  $('story-region').value=s.region||'';
+  $('story-map-mode').value=s.map_mode||'none';
+  $('story-place-name').value=s.place_name||'';
+  $('story-ward').value=s.ward||'';
+  $('story-street').value=s.street||'';
+  $('story-latitude').value=s.latitude??'';
+  $('story-longitude').value=s.longitude??'';
 
   let doc=new DOMParser().parseFromString(
     s.content||'','text/html'
@@ -1267,21 +1266,135 @@ $('story-longitude').value=s.longitude??'';
 
   $('featured').checked=s.is_featured;
   $('published').checked=s.is_published;
+
   imagePath=s.image_path;
   audioPath=s.audio_path||null;
-    videoPath=s.video_path||null;
-  $('editor-title').textContent='Chỉnh sửa truyện';
+  videoPath=s.video_path||null;
 
+  // Tải câu hỏi cũ
+  try{
+    const {data: quizzes,error} = await db
+      .from('story_quizzes')
+      .select('*')
+      .eq('story_id',s.id)
+      .order('question_order');
+
+    if(error)throw error;
+
+    if(quizzes && quizzes.length){
+      const quizIds=quizzes.map(q=>q.id);
+
+      const {data: answers,error: answerError} = await db
+        .from('story_quiz_answers')
+        .select('*')
+        .in('quiz_id',quizIds);
+
+      if(answerError)throw answerError;
+
+      const answerMap=new Map(
+        (answers||[]).map(a=>[a.quiz_id,a])
+      );
+
+      const blocks=document.querySelectorAll(
+        '#quiz-questions-editor .quiz-question'
+      );
+
+      quizzes.forEach(q=>{
+        const block=blocks[q.question_order-1];
+        if(!block)return;
+
+        const answer=answerMap.get(q.id);
+
+        block.querySelector('.quiz-question-text').value=q.question||'';
+        block.querySelector('.quiz-option-a').value=q.option_a||'';
+        block.querySelector('.quiz-option-b').value=q.option_b||'';
+        block.querySelector('.quiz-option-c').value=q.option_c||'';
+        block.querySelector('.quiz-option-d').value=q.option_d||'';
+        block.querySelector('.quiz-correct').value=answer?.correct_option||'';
+        block.querySelector('.quiz-explanation').value=answer?.explanation||'';
+      });
+    }
+  }catch(err){
+    console.error('Lỗi tải câu hỏi:',err);
+    toast('Không tải được câu hỏi: '+err.message,true);
+  }
+
+  $('editor-title').textContent='Chỉnh sửa truyện';
   tab('editor');
 }
 
+ function getQuizFormData(){
+  const blocks = document.querySelectorAll(
+    '#quiz-questions-editor .quiz-question'
+  );
 
+  if(blocks.length !== 5){
+    throw Error('Cần có đúng 5 câu hỏi.');
+  }
+
+  const questions = [...blocks].map((block,index)=>({
+    question:block.querySelector('.quiz-question-text').value.trim(),
+    option_a:block.querySelector('.quiz-option-a').value.trim(),
+    option_b:block.querySelector('.quiz-option-b').value.trim(),
+    option_c:block.querySelector('.quiz-option-c').value.trim(),
+    option_d:block.querySelector('.quiz-option-d').value.trim(),
+    correct_option:block.querySelector('.quiz-correct').value,
+    explanation:block.querySelector('.quiz-explanation').value.trim(),
+    question_order:index+1
+  }));
+
+  const hasQuiz = questions.some(q =>
+    q.question ||
+    q.option_a ||
+    q.option_b ||
+    q.option_c ||
+    q.option_d ||
+    q.correct_option ||
+    q.explanation
+  );
+
+  if(!hasQuiz)return [];
+
+  for(let i=0;i<questions.length;i++){
+    const q=questions[i];
+
+    if(
+      !q.question ||
+      !q.option_a ||
+      !q.option_b ||
+      !q.option_c ||
+      !q.option_d ||
+      !q.correct_option ||
+      !q.explanation
+    ){
+      throw Error(`Vui lòng hoàn thành đầy đủ Câu ${i+1}.`);
+    }
+  }
+
+  const normalized=questions.map(q =>
+    q.question.toLowerCase().replace(/\s+/g,' ')
+  );
+
+  if(new Set(normalized).size!==5){
+    throw Error('5 câu hỏi không được trùng nội dung.');
+  }
+
+  return questions;
+}
 async function save(e){
   e.preventDefault();
 
   if(!db||!admin||!user)return;
 
   let id=$('story-id').value;
+  let quizQuestions;
+
+try{
+  quizQuestions=getQuizFormData();
+}catch(err){
+  $('story-message').textContent=err.message;
+  return;
+}
   let text=$('story-text').value.trim();
 
   if(!storyHtml&&!text){
@@ -1423,21 +1536,83 @@ async function save(e){
     }
 
     // 4. Lưu truyện
-    let r=id
-      ?await db.from('stories').update(p).eq('id',id)
-      :await db.from('stories').insert(p);
+       // 4. Lưu truyện và lấy ID
+    let r = id
+      ? await db.from('stories')
+          .update(p)
+          .eq('id', id)
+          .select('id')
+          .single()
+      : await db.from('stories')
+          .insert(p)
+          .select('id')
+          .single();
 
-    if(r.error)throw r.error;
+    if(r.error) throw r.error;
 
-    toast(id?'Đã cập nhật truyện.':'Đã thêm truyện.');
+    const storyId = r.data.id;
+
+    // 5. Lưu 5 câu hỏi và đáp án
+    if(quizQuestions.length > 0){
+
+      const quizData = quizQuestions.map(q => ({
+        story_id: storyId,
+        question_order: q.question_order,
+        question: q.question,
+        option_a: q.option_a,
+        option_b: q.option_b,
+        option_c: q.option_c,
+        option_d: q.option_d
+      }));
+
+      const quizResult = await db
+        .from('story_quizzes')
+        .upsert(quizData, {
+          onConflict: 'story_id,question_order'
+        })
+        .select('id,question_order');
+
+      if(quizResult.error) throw quizResult.error;
+
+      const answerData = quizResult.data.map(q => {
+        const question = quizQuestions.find(
+          item => item.question_order === q.question_order
+        );
+
+        return {
+          quiz_id: q.id,
+          correct_option: question.correct_option,
+          explanation: question.explanation
+        };
+      });
+
+      const answerResult = await db
+        .from('story_quiz_answers')
+        .upsert(answerData, {
+          onConflict: 'quiz_id'
+        });
+
+      if(answerResult.error) throw answerResult.error;
+
+    }else{
+      // Nếu xóa toàn bộ câu hỏi thì xóa câu hỏi cũ
+      const deleteResult = await db
+        .from('story_quizzes')
+        .delete()
+        .eq('story_id', storyId);
+
+      if(deleteResult.error) throw deleteResult.error;
+    }
+
+    toast(id ? 'Đã cập nhật truyện.' : 'Đã thêm truyện.');
     reset();
     tab('list');
     await adminList();
-
-  }catch(err){
+      }catch(err){
     console.error('LỖI LƯU TRUYỆN:',err);
-    $('story-message').textContent=
-      err.message||'Không lưu được truyện.';
+
+    $('story-message').textContent =
+      err.message || 'Không lưu được truyện.';
   }
 }
 
@@ -1706,7 +1881,12 @@ modal('reader-modal',true);
 }
 return;
 }
-let ed=e.target.closest('[data-edit]');if(ed){edit(ed.dataset.edit);return}let pub=e.target.closest('[data-publish]');if(pub){let s=stories.find(x=>x.id===pub.dataset.publish);let r=await db.from('stories').update({is_published:!s.is_published}).eq('id',s.id);if(r.error)toast(r.error.message,true);else await adminList();return}let del=e.target.closest('[data-delete]');if(del){let s=stories.find(x=>x.id===del.dataset.delete);if(s&&confirm(`Xóa truyện “${s.title}”?`)){let r=await db.from('stories').delete().eq('id',s.id);if(r.error)toast(r.error.message,true);else await adminList()} }});$('new-story').onclick=()=>{reset();tab('editor')};$('cancel-edit').onclick=()=>{reset();tab('list')};document.querySelectorAll('.admin-tab').forEach(b=>{
+let ed=e.target.closest('[data-edit]');
+if(ed){
+  await edit(ed.dataset.edit);
+  return;
+}
+let pub=e.target.closest('[data-publish]');if(pub){let s=stories.find(x=>x.id===pub.dataset.publish);let r=await db.from('stories').update({is_published:!s.is_published}).eq('id',s.id);if(r.error)toast(r.error.message,true);else await adminList();return}let del=e.target.closest('[data-delete]');if(del){let s=stories.find(x=>x.id===del.dataset.delete);if(s&&confirm(`Xóa truyện “${s.title}”?`)){let r=await db.from('stories').delete().eq('id',s.id);if(r.error)toast(r.error.message,true);else await adminList()} }});$('new-story').onclick=()=>{reset();tab('editor')};$('cancel-edit').onclick=()=>{reset();tab('list')};document.querySelectorAll('.admin-tab').forEach(b=>{
   b.onclick=()=>{
     if(b.dataset.tab==='editor'&&!$('story-id').value){
       reset();
