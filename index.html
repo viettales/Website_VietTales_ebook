@@ -326,8 +326,15 @@ crossorigin=""></script>
     Quản lý bản đồ
   </button>
 </div>
-<section id="admin-list"><div class="list-head"><h3>Danh sách truyện</h3><button id="new-story" class="button primary">+ Thêm truyện</button></div><div id="admin-stories"></div></section><section id="admin-editor" hidden><h3 id="editor-title">Thêm truyện mới</h3><form id="story-form"><input type="hidden" id="story-id"><label>Tên truyện *</label><input id="story-name" required maxlength="200"><label>Thể loại *</label><select id="story-category"><option>Truyền Thuyết</option><option>Truyện Cười</option><option>Truyện Cổ Tích</option><option>Truyện Giải Thích Địa Phương</option><option>Truyện Ngụ Ngôn</option><option>Giai thoại</option><option>Truyện danh nhân</option></select><label>Mô tả ngắn</label><textarea id="story-summary" rows="2"></textarea>
-  
+<section id="admin-list"><div class="list-head"><h3>Danh sách truyện</h3><button id="new-story" class="button primary">+ Thêm truyện</button></div><div id="admin-stories"></div></section>
+<section id="admin-editor" hidden>
+<h3 id="editor-title">Thêm truyện mới</h3>
+
+<form id="story-form">
+<input type="hidden" id="story-id">
+    
+    <label>Tên truyện *</label><input id="story-name" required maxlength="200"><label>Thể loại *</label><select id="story-category"><option>Truyền Thuyết</option><option>Truyện Cười</option><option>Truyện Cổ Tích</option><option>Truyện Giải Thích Địa Phương</option><option>Truyện Ngụ Ngôn</option><option>Giai thoại</option><option>Truyện danh nhân</option></select><label>Mô tả ngắn</label><textarea id="story-summary" rows="2"></textarea>
+    
 <label>Khu vực truyện *</label>
 <select id="story-region" required>
   <option value="">-- Chọn khu vực --</option>
@@ -375,7 +382,44 @@ crossorigin=""></script>
 <label>Video minh họa truyện MP4 (không bắt buộc)</label>
 <input type="file" id="story-video" accept="video/mp4,.mp4">
 <small>Chọn video minh họa để độc giả xem trực tiếp khi đọc truyện.</small>
+<div class="quiz-editor">
+  <h3>✦ Câu hỏi trắc nghiệm</h3>
+  <p>Nhập 5 câu hỏi cho truyện. Mỗi câu có 4 đáp án và chỉ chọn 1 đáp án đúng.</p>
 
+  <div id="quiz-questions-editor">
+
+    <div class="quiz-question">
+      <h4>Câu 1</h4>
+      <label>Nội dung câu hỏi</label>
+      <textarea class="quiz-question-text" required></textarea>
+
+      <label>Đáp án A</label>
+      <input class="quiz-option-a" required>
+
+      <label>Đáp án B</label>
+      <input class="quiz-option-b" required>
+
+      <label>Đáp án C</label>
+      <input class="quiz-option-c" required>
+
+      <label>Đáp án D</label>
+      <input class="quiz-option-d" required>
+
+      <label>Đáp án đúng</label>
+      <select class="quiz-correct" required>
+        <option value="">-- Chọn đáp án đúng --</option>
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+      </select>
+
+      <label>Giải thích đáp án</label>
+      <textarea class="quiz-explanation"></textarea>
+    </div>
+
+  </div>
+</div>
   <label class="check"><input id="featured" type="checkbox"> Hiển thị trong mục truyện nổi bật</label><label class="check"><input id="published" type="checkbox"> Xuất bản ngay sau khi lưu</label><div class="actions"><button type="button" id="cancel-edit" class="button outline">Hủy</button><button class="button primary" id="save-story">Lưu truyện</button></div><p id="story-message" class="message"></p></form></section>
 
 <section id="admin-map" hidden>
