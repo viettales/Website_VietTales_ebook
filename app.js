@@ -1294,7 +1294,8 @@ async function edit(id){
       .select('*')
       .eq('story_id',s.id)
       .order('question_order');
-
+console.log('[QUIZ] Story ID:', storyId);
+console.log('[QUIZ] Dữ liệu:', quizzes, 'Lỗi:', error);
     if(error)throw error;
 
     if(quizzes && quizzes.length){
