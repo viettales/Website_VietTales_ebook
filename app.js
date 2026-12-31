@@ -2622,6 +2622,40 @@ if (videoInput) {
     videoFile = e.target.files[0] || null;
   };
 }
+  // ===== SỰ KIỆN ẢNH BÌA TRANG CHỦ =====
+
+const homeCoverInput = $('home-cover-upload');
+
+if (homeCoverInput) {
+  homeCoverInput.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const preview = $('home-cover-preview');
+    const placeholder = $('home-cover-placeholder');
+    const message = $('home-cover-message');
+
+    if (!file.type.startsWith('image/')) {
+      message.textContent = 'Vui lòng chọn một file hình ảnh.';
+      e.target.value = '';
+      return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+
+    if (placeholder) placeholder.hidden = true;
+    if (message) {
+      message.textContent = 'Ảnh xem trước. Nhấn Lưu ảnh bìa để cập nhật.';
+    }
+  };
+}
+
+const saveCoverButton = $('save-home-cover');
+
+if (saveCoverButton) {
+  saveCoverButton.onclick = saveHomeCover;
+}
   // Chọn và xem trước ảnh bìa
 const homeCoverInput = $('home-cover-upload');
 
