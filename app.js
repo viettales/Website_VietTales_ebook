@@ -1898,9 +1898,14 @@ function launchQuizConfetti(){
     resultBox.appendChild(total);
     resultBox.appendChild(heartResult);
     resultBox.appendChild(comment);
-    resultBox.appendChild(replay);
+  resultBox.appendChild(replay);
 
-    gameOver = true;
+// Chỉ bắn pháo giấy khi hoàn thành thử thách
+if(!lost){
+  launchQuizConfetti();
+}
+
+gameOver = true;
   }
 
   // Hiển thị câu hỏi
