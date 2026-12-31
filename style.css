@@ -1099,3 +1099,49 @@ header .brand > div {
     display: none;
   }
 }
+
+/* VIETTALES - PHÁO GIẤY CHIẾN THẮNG */
+
+.quiz-confetti {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
+}
+
+.quiz-confetti-piece {
+  position: absolute;
+  display: block;
+  width: 10px;
+  height: 17px;
+  opacity: 0;
+  border-radius: 3px;
+  animation: quizConfettiBurst 4s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes quizConfettiBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translate(
+      var(--burst-x),
+      var(--burst-y)
+    ) rotate(180deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(var(--burst-x) + var(--fall-x)),
+      calc(var(--burst-y) + 100vh)
+    ) rotate(var(--spin));
+  }
+}
