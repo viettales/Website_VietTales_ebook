@@ -1667,7 +1667,8 @@ function initTheme(){
     applyTheme(next);
   });
 }
- async function loadStoryQuiz(storyId){
+
+async function loadStoryQuiz(storyId){
   const box = $('reader-quiz');
   const list = $('reader-quiz-list');
   const message = $('reader-quiz-message');
@@ -1679,32 +1680,28 @@ function initTheme(){
   message.textContent = '';
   resultBox.innerHTML = '';
   resultBox.hidden = true;
+
   submit.hidden = false;
+  submit.disabled = false;
+  submit.textContent = 'Trả lời';
 
-const {data: quizzes, error} = await db
-  .from('story_quizzes')
-  .select('id,question_order,question,option_a,option_b,option_c,option_d')
-  .eq('story_id', storyId)
-  .order('question_order');
+  const {data: quizzes,error} = await db
+    .from('story_quizzes')
+    .select('id,question_order,question,option_a,option_b,option_c,option_d')
+    .eq('story_id',storyId)
+    .order('question_order');
 
-console.log('STORY ID:', storyId);
-console.log('QUIZ DATA:', quizzes);
-console.log('QUIZ ERROR:', error);
+  if(error){
+    box.hidden = false;
+    message.textContent = 'Không thể tải câu hỏi.';
+    submit.hidden = true;
+    return;
+  }
 
-if(error){
-  console.error(error);
-  box.hidden = false;
-  message.textContent = 'Không thể tải câu hỏi: ' + error.message;
-  submit.hidden = true;
-  return;
-}
+  if(!quizzes || quizzes.length === 0){
+    return;
+  }
 
-if(!quizzes || quizzes.length === 0){
-  box.hidden = false;
-  message.textContent = 'Truyện này chưa tải được câu hỏi.';
-  submit.hidden = true;
-  return;
-}
   if(quizzes.length !== 5){
     box.hidden = false;
     message.textContent = 'Bộ câu hỏi chưa đầy đủ.';
@@ -1714,128 +1711,189 @@ if(!quizzes || quizzes.length === 0){
 
   box.hidden = false;
 
-  quizzes.forEach((q,index)=>{
-    const item = document.createElement('div');
-    item.className = 'reader-quiz-question';
+  let currentIndex = 0;
+  let score = 0;
+  let hasAnswered = false;
+
+  function showQuestion(){
+
+    const q = quizzes[currentIndex];
+
+    list.innerHTML = '';
+    message.textContent = '';
+
+    const progress = document.createElement('p');
+    progress.className = 'reader-quiz-progress';
+    progress.textContent =
+      `CÂU HỎI ${currentIndex+1}/5`;
+
+    list.appendChild(progress);
 
     const title = document.createElement('h4');
-    title.textContent = `Câu ${index+1}. ${q.question}`;
-    item.appendChild(title);
+    title.textContent =
+      `Câu ${currentIndex+1}. ${q.question}`;
+
+    list.appendChild(title);
 
     ['A','B','C','D'].forEach(option=>{
+
       const label = document.createElement('label');
       label.className = 'reader-quiz-option';
 
       const radio = document.createElement('input');
       radio.type = 'radio';
-      radio.name = `quiz-${q.id}`;
+      radio.name = 'current-quiz';
       radio.value = option;
 
       const text = document.createElement('span');
-      text.textContent = `${option}. ${q['option_'+option.toLowerCase()]}`;
+      text.textContent =
+        `${option}. ${q['option_'+option.toLowerCase()]}`;
 
       label.appendChild(radio);
       label.appendChild(text);
-      item.appendChild(label);
+
+      list.appendChild(label);
     });
 
-    const feedback = document.createElement('p');
+    const feedback = document.createElement('div');
     feedback.className = 'reader-quiz-feedback';
     feedback.hidden = true;
-    item.appendChild(feedback);
 
-    list.appendChild(item);
-  });
+    list.appendChild(feedback);
+
+    hasAnswered = false;
+
+    submit.hidden = false;
+    submit.disabled = false;
+    submit.textContent = 'Trả lời';
+  }
+
+  showQuestion();
 
   submit.onclick = async ()=>{
-    const selectedAnswers = [];
 
-    for(const q of quizzes){
+    if(!hasAnswered){
+
       const selected = list.querySelector(
-        `input[name="quiz-${q.id}"]:checked`
+        'input[name="current-quiz"]:checked'
       );
 
       if(!selected){
-        message.textContent = 'Em hãy trả lời đầy đủ cả 5 câu trước khi nộp bài.';
+        message.textContent = 'Em hãy chọn một đáp án nhé!';
         return;
       }
 
-      selectedAnswers.push({
-        quizId: q.id,
-        selected: selected.value
-      });
-    }
+      submit.disabled = true;
+      message.textContent = 'Đang kiểm tra đáp án...';
 
-    submit.disabled = true;
-    submit.textContent = 'Đang chấm bài...';
-    message.textContent = '';
-
-    try{
-      let score = 0;
-
-      for(let i=0;i<quizzes.length;i++){
-        const answer = selectedAnswers[i];
+      try{
 
         const {data,error} = await db.rpc(
           'check_story_quiz_answer',
           {
-            p_quiz_id: answer.quizId,
-            p_selected_option: answer.selected
+            p_quiz_id: quizzes[currentIndex].id,
+            p_selected_option: selected.value
           }
         );
 
         if(error) throw error;
 
-        const checked = Array.isArray(data) ? data[0] : data;
+        const checked = Array.isArray(data)
+          ? data[0]
+          : data;
 
         if(!checked){
-          throw Error('Không nhận được kết quả chấm câu hỏi.');
+          throw Error('Không nhận được kết quả.');
         }
 
-        if(checked.is_correct) score++;
+        if(checked.is_correct){
+          score++;
+        }
 
-        const item = list.children[i];
-        const feedback = item.querySelector(
+        const feedback = list.querySelector(
           '.reader-quiz-feedback'
         );
 
         feedback.hidden = false;
 
         feedback.textContent =
-          (checked.is_correct ? '✓ Chính xác! ' : '✗ Chưa chính xác. ') +
-          'Đáp án đúng: ' + checked.correct_option +
-          '. ' + checked.explanation;
+          (checked.is_correct
+            ? '✓ Chính xác! '
+            : '✗ Chưa chính xác! ') +
+          'Đáp án đúng: ' +
+          checked.correct_option +
+          '. ' +
+          checked.explanation;
 
-        item.querySelectorAll('input').forEach(input=>{
+        list.querySelectorAll('input').forEach(input=>{
           input.disabled = true;
         });
+
+        hasAnswered = true;
+        message.textContent = '';
+
+        submit.disabled = false;
+
+        submit.textContent =
+          currentIndex === 4
+            ? 'Xem kết quả'
+            : 'Câu tiếp theo →';
+
+      }catch(error){
+
+        console.error(error);
+
+        message.textContent =
+          'Có lỗi khi kiểm tra. Em hãy thử lại nhé.';
+
+        submit.disabled = false;
       }
 
-      resultBox.hidden = false;
-      resultBox.textContent = `Kết quả: ${score}/5 câu đúng.`;
+    }else{
 
-      const comment = document.createElement('p');
+      if(currentIndex < 4){
 
-      if(score === 5){
-        comment.textContent = 'Xuất sắc! Em đã nắm rất tốt nội dung câu chuyện.';
-      }else if(score >= 3){
-        comment.textContent = 'Khá tốt! Em hãy đọc lại những câu chưa đúng nhé.';
+        currentIndex++;
+        showQuestion();
+
       }else{
-        comment.textContent = 'Em hãy đọc lại câu chuyện và thử ghi nhớ các chi tiết nhé!';
+
+        list.innerHTML = '';
+        submit.hidden = true;
+
+        resultBox.hidden = false;
+
+        resultBox.innerHTML = '';
+
+        const heading = document.createElement('h3');
+        heading.textContent = '🎉 Hoàn thành thử thách!';
+
+        const total = document.createElement('h2');
+        total.textContent = `${score}/5 câu đúng`;
+
+        const comment = document.createElement('p');
+
+        if(score === 5){
+          comment.textContent =
+            'Xuất sắc! Em đã nắm rất tốt nội dung câu chuyện.';
+        }else if(score >= 3){
+          comment.textContent =
+            'Khá tốt! Hãy tiếp tục khám phá kho tàng truyện nhé!';
+        }else{
+          comment.textContent =
+            'Cố gắng nhé! Em có thể đọc lại câu chuyện để ghi nhớ hơn.';
+        }
+
+        resultBox.appendChild(heading);
+        resultBox.appendChild(total);
+        resultBox.appendChild(comment);
+
+        message.textContent = '';
       }
-
-      resultBox.appendChild(comment);
-
-      submit.hidden = true;
-
-    }catch(error){
-      console.error(error);
-      message.textContent = 'Có lỗi khi chấm bài. Em hãy thử lại.';
-      submit.disabled = false;
-      submit.textContent = 'Nộp bài';
     }
   };
 }
+
 async function init(){
  
   initTheme();
