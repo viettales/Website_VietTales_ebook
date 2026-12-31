@@ -18,8 +18,24 @@ const routes={
   'Truyện Ngụ Ngôn':'truyen-ngu-ngon'
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(s,error=false){let t=$('toast');t.textContent=s;t.className='show'+(error?' error':'');setTimeout(()=>t.className='',3500)}
+function toast(s,error=false){
+  let t=$('toast');
 
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.setAttribute('role','status');
+    t.setAttribute('aria-live','polite');
+    document.body.appendChild(t);
+  }
+
+  t.textContent=s;
+  t.className='show'+(error?' error':'');
+
+  setTimeout(()=>{
+    t.className='';
+  },3500);
+}
 function page(key){
   document.querySelectorAll('.page').forEach(
     p=>p.classList.toggle('active',p.dataset.section===key)
