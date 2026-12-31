@@ -2653,10 +2653,6 @@ if (homeCoverInput) {
 
 const saveCoverButton = $('save-home-cover');
 
-if (saveCoverButton) {
-  saveCoverButton.onclick = saveHomeCover;
-}
-  // Chọn và xem trước ảnh bìa
 
 $('avatar-upload').onchange=async e=>{
     const file=e.target.files[0];
