@@ -1721,49 +1721,83 @@ async function loadStoryQuiz(storyId){
   let gameOver = false;
 
   // Âm thanh đúng và sai
-  function playQuizSound(type){
-    try{
-      const AudioContext =
-        window.AudioContext || window.webkitAudioContext;
 
-      if(!AudioContext)return;
+function playQuizSound(type){
+  try{
+    const AudioContext =
+      window.AudioContext || window.webkitAudioContext;
 
-      const audio = new AudioContext();
+    if(!AudioContext)return;
 
-      if(audio.state === 'suspended'){
-        audio.resume();
-      }
+    const audio = new AudioContext();
 
+    const playNote = (frequency, start, duration)=>{
       const oscillator = audio.createOscillator();
       const gain = audio.createGain();
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(
+        frequency, start
+      );
 
       oscillator.connect(gain);
       gain.connect(audio.destination);
 
-      if(type === 'correct'){
-        oscillator.frequency.setValueAtTime(660,audio.currentTime);
-        oscillator.frequency.setValueAtTime(880,audio.currentTime+0.12);
-      }else{
-        oscillator.frequency.setValueAtTime(300,audio.currentTime);
-        oscillator.frequency.setValueAtTime(190,audio.currentTime+0.16);
-      }
+      gain.gain.setValueAtTime(0.001,start);
+      gain.gain.linearRampToValueAtTime(
+        0.16,start+0.025
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,start+duration
+      );
 
-      oscillator.type = 'sine';
+      oscillator.start(start);
+      oscillator.stop(start+duration);
+    };
 
-      gain.gain.setValueAtTime(0.001,audio.currentTime);
-      gain.gain.linearRampToValueAtTime(0.15,audio.currentTime+0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+0.35);
+    if(type === 'victory'){
+      const notes = [
+        [523,0],
+        [659,0.15],
+        [784,0.30],
+        [1047,0.48],
+        [784,0.68],
+        [1047,0.88],
+        [1318,1.08]
+      ];
 
-      oscillator.start();
-      oscillator.stop(audio.currentTime+0.36);
+      audio.resume().then(()=>{
+        const now = audio.currentTime;
 
-      oscillator.onended = ()=>{
-        audio.close();
-      };
-    }catch(error){
-      console.warn('Không phát được âm thanh:',error);
+        notes.forEach(note=>{
+          playNote(note[0],now+note[1],0.35);
+        });
+
+        setTimeout(()=>{
+          audio.close();
+        },2200);
+      });
+
+      return;
     }
+
+    if(type === 'correct'){
+      playNote(660,audio.currentTime,0.35);
+      playNote(880,audio.currentTime+0.12,0.35);
+    }else{
+      playNote(300,audio.currentTime,0.35);
+      playNote(190,audio.currentTime+0.16,0.35);
+    }
+
+    setTimeout(()=>{
+      audio.close();
+    },1000);
+
+  }catch(error){
+    console.warn('Không phát được âm thanh:',error);
   }
+}
+
 
   // Hiển thị trái tim
   function updateHearts(){
@@ -1902,7 +1936,11 @@ function launchQuizConfetti(){
 
 // Chỉ bắn pháo giấy khi hoàn thành thử thách
 if(!lost){
-  launchQuizConfetti();
+  playQuizSound('victory');
+
+  requestAnimationFrame(()=>{
+    launchQuizConfetti();
+  });
 }
 
 gameOver = true;
