@@ -1875,13 +1875,17 @@ function launchQuizConfetti(){
     container.appendChild(piece);
   }
 
-  document.body.appendChild(container);
+document.body.appendChild(container);
+
 setTimeout(()=>{
   container.remove();
 }, 6500);
-  window.testQuizConfetti = launchQuizConfetti;
-window.testQuizSound = playQuizSound;
+
 }
+
+// Đưa hàm kiểm tra ra window
+window.testQuizConfetti = launchQuizConfetti;
+window.testQuizSound = playQuizSound;
 
   // Màn hình kết quả
   function showResult(lost = false){
