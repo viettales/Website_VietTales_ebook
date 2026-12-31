@@ -709,3 +709,230 @@ header .brand > div {
   color: #d94b55;
   text-align: right;
 }
+
+/* ===== GIAO DIEN MINI GAME QUIZ VIETALES ===== */
+
+#reader-quiz {
+  margin-top: 30px;
+  padding: 24px;
+  background: #fff8ed;
+  border: 1px solid #ead8bd;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(99, 48, 39, .08);
+}
+
+#reader-quiz[hidden] {
+  display: none !important;
+}
+
+/* Tieu de */
+#reader-quiz .quiz-heading {
+  background: linear-gradient(135deg, #813c33, #a9574b);
+  color: #fff8ed;
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#reader-quiz .quiz-heading .eyebrow {
+  color: #f5d99f;
+}
+
+#reader-quiz .quiz-heading h3 {
+  color: #fff8ed;
+  font-size: 23px;
+  margin: 8px 0;
+}
+
+#reader-quiz .quiz-heading p {
+  color: #f8e6d6;
+  margin: 0;
+}
+
+/* Thanh tien trinh va trai tim */
+.quiz-game-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  margin-bottom: 18px;
+  background: #f5e8d4;
+  border: 1px solid #e5cba5;
+  border-radius: 12px;
+}
+
+.quiz-game-status p {
+  margin: 0;
+  font-weight: 700;
+  color: #633027;
+}
+
+.quiz-hearts {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 27px;
+  letter-spacing: 5px;
+  color: #d94b55;
+}
+
+/* Khung cau hoi */
+#reader-quiz-list > div:not(.quiz-game-status) {
+  padding: 20px;
+  margin-bottom: 16px;
+  background: #fffdf8;
+  border: 1px solid #e7d8c3;
+  border-radius: 14px;
+}
+
+#reader-quiz-list h3,
+#reader-quiz-list h4 {
+  color: #633027;
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+
+/* Cac dap an */
+#reader-quiz-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  margin: 10px 0;
+  background: #f8f0e4;
+  border: 1px solid #e6d6bd;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: .2s ease;
+  color: #44352d;
+  font-size: 13px;
+}
+
+#reader-quiz-list label:hover {
+  background: #f4e4d1;
+  border-color: #c29a58;
+}
+
+#reader-quiz-list label input {
+  accent-color: #813c33;
+  flex-shrink: 0;
+}
+
+#reader-quiz-list label:has(input:checked) {
+  background: #f3e0d8;
+  border: 1px solid #a9574b;
+  color: #633027;
+  font-weight: 700;
+}
+
+/* Thong bao dung sai */
+.reader-quiz-feedback {
+  padding: 14px;
+  margin-top: 16px;
+  border-radius: 11px;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.reader-quiz-feedback[hidden] {
+  display: none !important;
+}
+
+.quiz-correct,
+.reader-quiz-feedback.quiz-correct {
+  color: #246b43;
+  background: #e7f5e9;
+  border: 1px solid #a9d6b3;
+  border-left: 5px solid #32965b;
+}
+
+.quiz-wrong,
+.reader-quiz-feedback.quiz-wrong {
+  color: #a13c38;
+  background: #fff0ed;
+  border: 1px solid #efc1b9;
+  border-left: 5px solid #d34c4c;
+}
+
+/* Nut nop bai va cau tiep theo */
+#reader-quiz-submit {
+  display: block;
+  width: 100%;
+  padding: 13px 18px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 11px;
+  background: #813c33;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+#reader-quiz-submit:hover {
+  background: #633027;
+  transform: translateY(-2px);
+}
+
+#reader-quiz-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Ket qua cuoi game */
+#reader-quiz-result {
+  margin-top: 18px;
+  padding: 22px;
+  text-align: center;
+  background: #f5e8d4;
+  border: 1px solid #dfc49b;
+  border-radius: 14px;
+  color: #633027;
+}
+
+#reader-quiz-result h3 {
+  color: #813c33;
+}
+
+/* Thong bao */
+#reader-quiz-message {
+  color: #a04438;
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+/* Giao dien dien thoai */
+@media (max-width: 600px) {
+  #reader-quiz {
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  #reader-quiz .quiz-heading {
+    padding: 17px 12px;
+  }
+
+  #reader-quiz .quiz-heading h3 {
+    font-size: 19px;
+  }
+
+  #reader-quiz-list > div:not(.quiz-game-status) {
+    padding: 14px;
+  }
+
+  #reader-quiz-list label {
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .quiz-game-status {
+    padding: 12px;
+  }
+
+  .quiz-hearts {
+    font-size: 23px;
+  }
+}
