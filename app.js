@@ -1670,6 +1670,7 @@ function initTheme(){
 }
 
 async function loadStoryQuiz(storyId){
+  console.log('QUIZ FUNCTION ĐƯỢC GỌI:', storyId);
   const box = $('reader-quiz');
   const list = $('reader-quiz-list');
   const message = $('reader-quiz-message');
