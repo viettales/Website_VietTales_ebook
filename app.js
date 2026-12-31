@@ -1876,10 +1876,9 @@ function launchQuizConfetti(){
   }
 
   document.body.appendChild(container);
-
-  setTimeout(()=>{
-    container.remove();
-  }, 6500);
+setTimeout(()=>{
+  container.remove();
+}, 6500);
   window.testQuizConfetti = launchQuizConfetti;
 window.testQuizSound = playQuizSound;
 }
