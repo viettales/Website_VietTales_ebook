@@ -1669,8 +1669,8 @@ function initTheme(){
   });
 }
 
+
 async function loadStoryQuiz(storyId){
-  console.log('QUIZ FUNCTION ĐƯỢC GỌI:', storyId);
   const box = $('reader-quiz');
   const list = $('reader-quiz-list');
   const message = $('reader-quiz-message');
@@ -1693,10 +1693,8 @@ async function loadStoryQuiz(storyId){
     .eq('story_id',storyId)
     .order('question_order');
 
-  console.log('[QUIZ] Story ID:', storyId);
-console.log('[QUIZ] Dữ liệu:', quizzes);
-console.log('[QUIZ] Lỗi:', error);
   if(error){
+    console.error(error);
     box.hidden = false;
     message.textContent = 'Không thể tải câu hỏi.';
     submit.hidden = true;
@@ -1718,30 +1716,149 @@ console.log('[QUIZ] Lỗi:', error);
 
   let currentIndex = 0;
   let score = 0;
+  let hearts = 2;
   let hasAnswered = false;
+  let gameOver = false;
 
+  // Âm thanh đúng và sai
+  function playQuizSound(type){
+    try{
+      const AudioContext =
+        window.AudioContext || window.webkitAudioContext;
+
+      if(!AudioContext)return;
+
+      const audio = new AudioContext();
+
+      if(audio.state === 'suspended'){
+        audio.resume();
+      }
+
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+
+      if(type === 'correct'){
+        oscillator.frequency.setValueAtTime(660,audio.currentTime);
+        oscillator.frequency.setValueAtTime(880,audio.currentTime+0.12);
+      }else{
+        oscillator.frequency.setValueAtTime(300,audio.currentTime);
+        oscillator.frequency.setValueAtTime(190,audio.currentTime+0.16);
+      }
+
+      oscillator.type = 'sine';
+
+      gain.gain.setValueAtTime(0.001,audio.currentTime);
+      gain.gain.linearRampToValueAtTime(0.15,audio.currentTime+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+0.35);
+
+      oscillator.start();
+      oscillator.stop(audio.currentTime+0.36);
+
+      oscillator.onended = ()=>{
+        audio.close();
+      };
+    }catch(error){
+      console.warn('Không phát được âm thanh:',error);
+    }
+  }
+
+  // Hiển thị trái tim
+  function updateHearts(){
+    const heart = document.getElementById('quiz-hearts');
+
+    if(heart){
+      heart.textContent =
+        '❤️'.repeat(hearts) + '🖤'.repeat(2-hearts);
+    }
+  }
+
+  // Màn hình kết quả
+  function showResult(lost = false){
+    list.innerHTML = '';
+    submit.hidden = true;
+    resultBox.hidden = false;
+    resultBox.innerHTML = '';
+
+    const heading = document.createElement('h3');
+    heading.textContent = lost
+      ? '💔 Thử thách kết thúc!'
+      : '🎉 Hoàn thành thử thách!';
+
+    const total = document.createElement('h2');
+    total.textContent = `${score}/5 câu đúng`;
+
+    const heartResult = document.createElement('p');
+    heartResult.textContent =
+      'Trái tim còn lại: ' +
+      '❤️'.repeat(hearts) +
+      '🖤'.repeat(2-hearts);
+
+    const comment = document.createElement('p');
+
+    if(lost){
+      comment.textContent =
+        'Em đã dùng hết hai trái tim. Hãy thử lại để chinh phục câu chuyện nhé!';
+    }else if(score === 5){
+      comment.textContent =
+        'Xuất sắc! Em đã nắm rất tốt nội dung câu chuyện.';
+    }else if(score >= 3){
+      comment.textContent =
+        'Khá tốt! Hãy tiếp tục khám phá kho tàng truyện nhé!';
+    }else{
+      comment.textContent =
+        'Cố gắng nhé! Em có thể đọc lại câu chuyện để ghi nhớ hơn.';
+    }
+
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'button primary';
+    replay.textContent = '↻ Chơi lại';
+
+    replay.onclick = ()=>{
+      loadStoryQuiz(storyId);
+    };
+
+    resultBox.appendChild(heading);
+    resultBox.appendChild(total);
+    resultBox.appendChild(heartResult);
+    resultBox.appendChild(comment);
+    resultBox.appendChild(replay);
+
+    gameOver = true;
+  }
+
+  // Hiển thị câu hỏi
   function showQuestion(){
-
     const q = quizzes[currentIndex];
 
     list.innerHTML = '';
     message.textContent = '';
 
+    const status = document.createElement('div');
+    status.className = 'quiz-game-status';
+
     const progress = document.createElement('p');
     progress.className = 'reader-quiz-progress';
-    progress.textContent =
-      `CÂU HỎI ${currentIndex+1}/5`;
+    progress.textContent = `CÂU HỎI ${currentIndex+1}/5`;
 
-    list.appendChild(progress);
+    const heartBox = document.createElement('p');
+    heartBox.id = 'quiz-hearts';
+    heartBox.className = 'quiz-hearts';
+
+    status.appendChild(progress);
+    status.appendChild(heartBox);
+    list.appendChild(status);
+
+    updateHearts();
 
     const title = document.createElement('h4');
-    title.textContent =
-      `Câu ${currentIndex+1}. ${q.question}`;
-
+    title.textContent = `Câu ${currentIndex+1}. ${q.question}`;
     list.appendChild(title);
 
     ['A','B','C','D'].forEach(option=>{
-
       const label = document.createElement('label');
       label.className = 'reader-quiz-option';
 
@@ -1756,14 +1873,12 @@ console.log('[QUIZ] Lỗi:', error);
 
       label.appendChild(radio);
       label.appendChild(text);
-
       list.appendChild(label);
     });
 
     const feedback = document.createElement('div');
     feedback.className = 'reader-quiz-feedback';
     feedback.hidden = true;
-
     list.appendChild(feedback);
 
     hasAnswered = false;
@@ -1776,6 +1891,8 @@ console.log('[QUIZ] Lỗi:', error);
   showQuestion();
 
   submit.onclick = async ()=>{
+
+    if(gameOver)return;
 
     if(!hasAnswered){
 
@@ -1792,7 +1909,6 @@ console.log('[QUIZ] Lỗi:', error);
       message.textContent = 'Đang kiểm tra đáp án...';
 
       try{
-
         const {data,error} = await db.rpc(
           'check_story_quiz_answer',
           {
@@ -1801,7 +1917,7 @@ console.log('[QUIZ] Lỗi:', error);
           }
         );
 
-        if(error) throw error;
+        if(error)throw error;
 
         const checked = Array.isArray(data)
           ? data[0]
@@ -1811,24 +1927,36 @@ console.log('[QUIZ] Lỗi:', error);
           throw Error('Không nhận được kết quả.');
         }
 
-        if(checked.is_correct){
-          score++;
-        }
-
         const feedback = list.querySelector(
           '.reader-quiz-feedback'
         );
 
         feedback.hidden = false;
 
-        feedback.textContent =
-          (checked.is_correct
-            ? '✓ Chính xác! '
-            : '✗ Chưa chính xác! ') +
-          'Đáp án đúng: ' +
-          checked.correct_option +
-          '. ' +
-          checked.explanation;
+        if(checked.is_correct){
+          score++;
+          playQuizSound('correct');
+
+          feedback.className =
+            'reader-quiz-feedback quiz-correct';
+
+          feedback.textContent =
+            '✓ Chính xác! ' +
+            checked.explanation;
+        }else{
+          hearts--;
+          playQuizSound('wrong');
+
+          feedback.className =
+            'reader-quiz-feedback quiz-wrong';
+
+          feedback.textContent =
+            '✗ Chưa chính xác! Đáp án đúng: ' +
+            checked.correct_option + '. ' +
+            checked.explanation;
+        }
+
+        updateHearts();
 
         list.querySelectorAll('input').forEach(input=>{
           input.disabled = true;
@@ -1836,6 +1964,18 @@ console.log('[QUIZ] Lỗi:', error);
 
         hasAnswered = true;
         message.textContent = '';
+
+        // Hết hai trái tim
+        if(hearts === 0){
+          submit.disabled = false;
+          submit.hidden = true;
+
+          setTimeout(()=>{
+            showResult(true);
+          },1200);
+
+          return;
+        }
 
         submit.disabled = false;
 
@@ -1845,7 +1985,6 @@ console.log('[QUIZ] Lỗi:', error);
             : 'Câu tiếp theo →';
 
       }catch(error){
-
         console.error(error);
 
         message.textContent =
@@ -1857,43 +1996,10 @@ console.log('[QUIZ] Lỗi:', error);
     }else{
 
       if(currentIndex < 4){
-
         currentIndex++;
         showQuestion();
-
       }else{
-
-        list.innerHTML = '';
-        submit.hidden = true;
-
-        resultBox.hidden = false;
-
-        resultBox.innerHTML = '';
-
-        const heading = document.createElement('h3');
-        heading.textContent = '🎉 Hoàn thành thử thách!';
-
-        const total = document.createElement('h2');
-        total.textContent = `${score}/5 câu đúng`;
-
-        const comment = document.createElement('p');
-
-        if(score === 5){
-          comment.textContent =
-            'Xuất sắc! Em đã nắm rất tốt nội dung câu chuyện.';
-        }else if(score >= 3){
-          comment.textContent =
-            'Khá tốt! Hãy tiếp tục khám phá kho tàng truyện nhé!';
-        }else{
-          comment.textContent =
-            'Cố gắng nhé! Em có thể đọc lại câu chuyện để ghi nhớ hơn.';
-        }
-
-        resultBox.appendChild(heading);
-        resultBox.appendChild(total);
-        resultBox.appendChild(comment);
-
-        message.textContent = '';
+        showResult(false);
       }
     }
   };
