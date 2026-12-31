@@ -936,3 +936,44 @@ header .brand > div {
     font-size: 23px;
   }
 }
+
+/* ===== FIX LOI O DAP AN QUIZ ===== */
+
+#reader-quiz-list label {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  gap: 12px;
+  padding: 13px 16px;
+  margin: 10px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#reader-quiz-list label input[type="radio"] {
+  display: inline-block !important;
+  width: 17px !important;
+  min-width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 17px;
+  accent-color: #813c33;
+}
+
+#reader-quiz-list label {
+  line-height: 1.7;
+}
+
+#reader-quiz-list {
+  width: 100%;
+  min-width: 0;
+}
+
+#reader-quiz-list > div {
+  min-width: 0;
+  max-width: 100%;
+}
