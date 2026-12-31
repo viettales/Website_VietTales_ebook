@@ -1145,3 +1145,114 @@ header .brand > div {
     ) rotate(var(--spin));
   }
 }
+/* ===== VIETALES HERITAGE - HOMEPAGE ===== */
+
+.hero {
+  position: relative;
+  min-height: 550px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(194,154,88,.2), transparent 30%),
+    linear-gradient(120deg, #572b25, #813c33 60%, #9b5945);
+  color: #fff7e7;
+  padding: 65px clamp(24px, 8vw, 120px);
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: center;
+  gap: 45px;
+  overflow: hidden;
+}
+
+.hero > div:first-child {
+  max-width: 780px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero .eyebrow {
+  color: #e6c58c;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.2;
+  margin: 18px 0;
+}
+
+.hero p {
+  color: #f0dfce;
+  line-height: 1.8;
+  max-width: 620px;
+}
+
+.hero .button.pale {
+  display: inline-flex;
+  margin-top: 15px;
+  background: #e8d2a8;
+  color: #633027;
+  border: 1px solid #e8d2a8;
+  border-radius: 6px;
+  padding: 13px 23px;
+  font-weight: 700;
+  transition: .25s;
+}
+
+.hero .button.pale:hover {
+  background: #fff5df;
+  transform: translateY(-3px);
+}
+
+.hero .art {
+  width: 100%;
+  max-width: 460px;
+  height: 350px;
+  justify-self: end;
+  position: relative;
+  overflow: hidden;
+  border: 8px solid rgba(238,213,170,.75);
+  border-radius: 5px;
+  background: #d9bd8b;
+  box-shadow: 0 20px 45px rgba(35,15,10,.3);
+}
+
+.home-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 5;
+}
+
+.home-cover-image:not([hidden]) {
+  display: block;
+}
+
+.hero .art:has(.home-cover-image:not([hidden])) .sun,
+.hero .art:has(.home-cover-image:not([hidden])) .mountain,
+.hero .art:has(.home-cover-image:not([hidden])) .book,
+.hero .art:has(.home-cover-image:not([hidden])) i {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 45px 22px 35px;
+    gap: 30px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .hero .art {
+    width: 100%;
+    max-width: none;
+    height: 250px;
+    justify-self: center;
+  }
+}
