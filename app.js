@@ -1858,24 +1858,37 @@ async function loadStoryQuiz(storyId){
     title.textContent = `Câu ${currentIndex+1}. ${q.question}`;
     list.appendChild(title);
 
-    ['A','B','C','D'].forEach(option=>{
-      const label = document.createElement('label');
-      label.className = 'reader-quiz-option';
+  // Tạo 4 khung đáp án riêng biệt
+const optionsBox = document.createElement('div');
+optionsBox.className = 'quiz-options-grid';
 
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'current-quiz';
-      radio.value = option;
+['A','B','C','D'].forEach(option=>{
 
-      const text = document.createElement('span');
-      text.textContent =
-        `${option}. ${q['option_'+option.toLowerCase()]}`;
+  const label = document.createElement('label');
+  label.className = 'reader-quiz-option';
 
-      label.appendChild(radio);
-      label.appendChild(text);
-      list.appendChild(label);
-    });
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'current-quiz';
+  radio.value = option;
 
+  const letter = document.createElement('span');
+  letter.className = 'quiz-option-letter';
+  letter.textContent = option;
+
+  const text = document.createElement('span');
+  text.className = 'quiz-option-text';
+  text.textContent =
+    q['option_'+option.toLowerCase()];
+
+  label.appendChild(radio);
+  label.appendChild(letter);
+  label.appendChild(text);
+
+  optionsBox.appendChild(label);
+});
+
+list.appendChild(optionsBox);
     const feedback = document.createElement('div');
     feedback.className = 'reader-quiz-feedback';
     feedback.hidden = true;
