@@ -1775,6 +1775,79 @@ async function loadStoryQuiz(storyId){
     }
   }
 
+// Hiệu ứng pháo giấy chiến thắng
+function launchQuizConfetti(){
+
+  // Xóa hiệu ứng cũ nếu có
+  document.querySelector('.quiz-confetti')?.remove();
+
+  const container = document.createElement('div');
+  container.className = 'quiz-confetti';
+
+  const colors = [
+    '#e85d75',
+    '#f6bd60',
+    '#70c1b3',
+    '#9381ff',
+    '#ff8c42',
+    '#55a8e8',
+    '#f284b6'
+  ];
+
+  for(let i = 0; i < 100; i++){
+
+    const piece = document.createElement('span');
+
+    piece.className = 'quiz-confetti-piece';
+
+    const side = i % 2 === 0 ? 1 : -1;
+
+    piece.style.left = side === 1 ? '3%' : '97%';
+    piece.style.bottom = '10vh';
+
+    piece.style.background =
+      colors[Math.floor(Math.random() * colors.length)];
+
+    piece.style.setProperty(
+      '--burst-x',
+      `${side * (80 + Math.random() * 350)}px`
+    );
+
+    piece.style.setProperty(
+      '--burst-y',
+      `${-150 - Math.random() * 350}px`
+    );
+
+    piece.style.setProperty(
+      '--fall-x',
+      `${(Math.random() - 0.5) * 350}px`
+    );
+
+    piece.style.setProperty(
+      '--spin',
+      `${Math.random() * 1200 + 360}deg`
+    );
+
+    piece.style.animationDuration =
+      `${3.2 + Math.random() * 1.8}s`;
+
+    piece.style.animationDelay =
+      `${Math.random() * 0.5}s`;
+
+    if(Math.random() > 0.5){
+      piece.style.borderRadius = '50%';
+    }
+
+    container.appendChild(piece);
+  }
+
+  document.body.appendChild(container);
+
+  setTimeout(()=>{
+    container.remove();
+  }, 6500);
+}
+
   // Màn hình kết quả
   function showResult(lost = false){
     list.innerHTML = '';
