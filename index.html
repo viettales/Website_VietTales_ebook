@@ -31,26 +31,45 @@ crossorigin=""></script>
 
   </nav>
 <button id="open-auth" class="login">Đăng nhập</button></header><main>
-<section class="page" data-section="trang-chu"><div class="hero">
+<section class="page" data-section="trang-chu">
+  
+<div class="hero">
+  <div>
+    <span class="eyebrow">GÌN GIỮ CHUYỆN XƯA · LAN TỎA GIÁ TRỊ MỚI</span>
 
-<div><span class="eyebrow">GÌN GIỮ CHUYỆN XƯA · LAN TỎA GIÁ TRỊ MỚI</span><h1>Xây dựng mô hình số hóa truyện dân gian địa phương góp phần bảo tồn và lan tỏa di sản văn hóa trong môi trường số</h1><p>Khám phá những câu chuyện được lưu truyền qua nhiều thế hệ, tìm hiểu ký ức văn hóa và tình yêu quê hương qua kho tàng truyện dân gian địa phương.</p><a class="button pale" href="#truyen-thuyet">Khám phá truyện ↗</a></div>
+    <h1>Xây dựng mô hình số hóa truyện dân gian địa phương góp phần bảo tồn và lan tỏa di sản văn hóa trong môi trường số</h1>
+
+    <p>
+      Khám phá những câu chuyện được lưu truyền qua nhiều thế hệ,
+      tìm hiểu ký ức văn hóa và tình yêu quê hương qua kho tàng
+      truyện dân gian địa phương.
+    </p>
+
+    <a class="button pale" href="#truyen-thuyet">
+      Khám phá truyện ↗
+    </a>
+  </div>
+
   <div class="art">
-  <img
-    id="home-cover-image"
-    class="home-cover-image"
-    src=""
-    alt="Ảnh bìa VietTales"
-    hidden
-  >
+    <img
+      id="home-cover-image"
+      class="home-cover-image"
+      src=""
+      alt="Ảnh bìa VietTales"
+      hidden
+    >
 
-  <div class="sun"></div>
-  <div class="mountain"></div>
-  <div class="book">✦<br><b>CHUYỆN<br>QUÊ MÌNH</b></div>
-  <i>Mỗi câu chuyện<br>là một mảnh ký ức</i>
+    <div class="sun"></div>
+    <div class="mountain"></div>
+
+    <div class="book">
+      ✦<br>
+      <b>CHUYỆN<br>QUÊ MÌNH</b>
+    </div>
+
+    <i>Mỗi câu chuyện<br>là một mảnh ký ức</i>
+  </div>
 </div>
-  <div class="sun"></div><div class="mountain"></div><div class="book">✦<br><b>CHUYỆN<br>QUÊ MÌNH</b></div><i>Mỗi câu chuyện<br>là một mảnh ký ức</i></div></div>
-
-
 <div class="content">
   <div class="section-title">
     <span class="eyebrow">KHÁM PHÁ KHO TÀNG</span>
@@ -358,9 +377,48 @@ crossorigin=""></script>
   <button class="admin-tab" data-tab="map">
     Quản lý bản đồ
   </button>
+   <button class="admin-tab" data-tab="settings">
+  Cài đặt giao diện
+</button>
 </div>
 <section id="admin-list"><div class="list-head"><h3>Danh sách truyện</h3><button id="new-story" class="button primary">+ Thêm truyện</button></div><div id="admin-stories"></div></section>
+    <section id="admin-settings" hidden>
+  <h3>✦ Cài đặt giao diện</h3>
+  <p>Thay đổi ảnh bìa hiển thị trên trang chủ VietTales.</p>
+
+  <div class="home-cover-editor">
+    <label for="home-cover-upload">Chọn ảnh bìa mới</label>
+    <input
+      type="file"
+      id="home-cover-upload"
+      accept="image/*"
+    >
+
+    <div class="home-cover-preview">
+      <img
+        id="home-cover-preview"
+        src=""
+        alt="Xem trước ảnh bìa"
+        hidden
+      >
+      <p id="home-cover-placeholder">
+        Chưa có ảnh bìa được chọn.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      id="save-home-cover"
+      class="button primary"
+    >
+      Lưu ảnh bìa
+    </button>
+
+    <p id="home-cover-message" class="message"></p>
+  </div>
+</section>
 <section id="admin-editor" hidden>
+
 <h3 id="editor-title">Thêm truyện mới</h3>
 
 <form id="story-form">
