@@ -1328,3 +1328,20 @@ header .brand > div {
     height: 300px;
   }
 }
+.home-cover-source {
+  width: 100%;
+  max-width: 650px;
+  margin: 8px 0 0 auto;
+  text-align: right;
+  font-size: 12px;
+  color: #a58b6b;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .home-cover-source {
+    text-align: center;
+    margin: 8px auto 0;
+  }
+}
