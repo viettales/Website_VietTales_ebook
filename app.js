@@ -1681,24 +1681,30 @@ function initTheme(){
   resultBox.hidden = true;
   submit.hidden = false;
 
-  const {data: quizzes, error} = await db
-    .from('story_quizzes')
-    .select('id,question_order,question,option_a,option_b,option_c,option_d')
-    .eq('story_id', storyId)
-    .order('question_order');
+const {data: quizzes, error} = await db
+  .from('story_quizzes')
+  .select('id,question_order,question,option_a,option_b,option_c,option_d')
+  .eq('story_id', storyId)
+  .order('question_order');
 
-  if(error){
-    console.error(error);
-    box.hidden = false;
-    message.textContent = 'Không thể tải câu hỏi. Vui lòng thử lại.';
-    submit.hidden = true;
-    return;
-  }
+console.log('STORY ID:', storyId);
+console.log('QUIZ DATA:', quizzes);
+console.log('QUIZ ERROR:', error);
 
-  if(!quizzes || quizzes.length === 0){
-    return;
-  }
+if(error){
+  console.error(error);
+  box.hidden = false;
+  message.textContent = 'Không thể tải câu hỏi: ' + error.message;
+  submit.hidden = true;
+  return;
+}
 
+if(!quizzes || quizzes.length === 0){
+  box.hidden = false;
+  message.textContent = 'Truyện này chưa tải được câu hỏi.';
+  submit.hidden = true;
+  return;
+}
   if(quizzes.length !== 5){
     box.hidden = false;
     message.textContent = 'Bộ câu hỏi chưa đầy đủ.';
