@@ -1912,10 +1912,10 @@ window.testQuizSound = playQuizSound;
 
     if(lost){
       comment.textContent =
-        'Em đã dùng hết hai trái tim. Hãy thử lại để chinh phục câu chuyện nhé!';
+        'Bạn đã dùng hết cơ hội. Hãy thử lại để chinh phục câu chuyện nhé!';
     }else if(score === 5){
       comment.textContent =
-        'Xuất sắc! Em đã nắm rất tốt nội dung câu chuyện.';
+        'Xuất sắc! Bạn đã nắm rất tốt nội dung câu chuyện.';
     }else if(score >= 3){
       comment.textContent =
         'Khá tốt! Hãy tiếp tục khám phá kho tàng truyện nhé!';
