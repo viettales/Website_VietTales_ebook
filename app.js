@@ -1692,6 +1692,9 @@ async function loadStoryQuiz(storyId){
     .eq('story_id',storyId)
     .order('question_order');
 
+  console.log('[QUIZ] Story ID:', storyId);
+console.log('[QUIZ] Dữ liệu:', quizzes);
+console.log('[QUIZ] Lỗi:', error);
   if(error){
     box.hidden = false;
     message.textContent = 'Không thể tải câu hỏi.';
