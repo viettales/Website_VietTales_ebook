@@ -738,6 +738,185 @@ render();
 }
 
 function modal(id,open){$(id).hidden=!open;document.body.style.overflow=open?'hidden':''}
+  // ===== QUẢN LÝ ẢNH BÌA TRANG CHỦ =====
+
+function setHomeCover(url){
+  const img = $('home-cover-image');
+  if(!img)return;
+
+  const art = img.closest('.art');
+  if(!art)return;
+
+  const fallback = art.querySelectorAll(
+    '.sun, .mountain, .book, i'
+  );
+
+  function showFallback(){
+    img.hidden = true;
+    fallback.forEach(el => el.style.display = '');
+  }
+
+  if(!url){
+    img.removeAttribute('src');
+    showFallback();
+    return;
+  }
+
+  img.onload = ()=>{
+    img.hidden = false;
+    fallback.forEach(el => el.style.display = 'none');
+  };
+
+  img.onerror = ()=>{
+    showFallback();
+    console.error('Không tải được ảnh bìa trang chủ.');
+  };
+
+  img.src = url;
+}
+
+async function loadHomeCover(){
+  if(!db)return;
+
+  const {data,error} = await db
+    .from('site_settings')
+    .select('value')
+    .eq('key','home_cover_url')
+    .maybeSingle();
+
+  if(error){
+    console.error('Lỗi tải ảnh bìa:',error);
+    return;
+  }
+
+  setHomeCover(data?.value || '');
+}
+
+async function loadHomeCoverSettings(){
+  const message = $('home-cover-message');
+  const preview = $('home-cover-preview');
+  const placeholder = $('home-cover-placeholder');
+
+  if(!db || !admin)return;
+
+  if(message)message.textContent = 'Đang tải cài đặt...';
+
+  const {data,error} = await db
+    .from('site_settings')
+    .select('value')
+    .eq('key','home_cover_url')
+    .maybeSingle();
+
+  if(error){
+    if(message)message.textContent =
+      'Không tải được cài đặt: '+error.message;
+    return;
+  }
+
+  const url = data?.value || '';
+
+  if(preview){
+    if(url){
+      preview.src = url;
+      preview.hidden = false;
+      if(placeholder)placeholder.hidden = true;
+    }else{
+      preview.removeAttribute('src');
+      preview.hidden = true;
+      if(placeholder)placeholder.hidden = false;
+    }
+  }
+
+  if(message)message.textContent = '';
+}
+
+async function saveHomeCover(){
+  const input = $('home-cover-upload');
+  const message = $('home-cover-message');
+  const button = $('save-home-cover');
+
+  const file = input?.files?.[0];
+
+  if(!db || !admin || !user){
+    message.textContent = 'Vui lòng đăng nhập tài khoản quản trị.';
+    return;
+  }
+
+  if(!file){
+    message.textContent = 'Em hãy chọn ảnh bìa trước nhé.';
+    return;
+  }
+
+  const types = {
+    'image/jpeg':'jpg',
+    'image/png':'png',
+    'image/webp':'webp'
+  };
+
+  if(!types[file.type]){
+    message.textContent = 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.';
+    return;
+  }
+
+  if(file.size > 5*1024*1024){
+    message.textContent = 'Ảnh bìa cần nhỏ hơn 5 MB.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Đang tải ảnh lên...';
+
+  try{
+    const ext = types[file.type];
+    const path =
+      `${user.id}/home-cover-${crypto.randomUUID()}.${ext}`;
+
+    const upload = await db.storage
+      .from('story-images')
+      .upload(path,file,{
+        contentType:file.type,
+        upsert:false
+      });
+
+    if(upload.error)throw upload.error;
+
+    const url = db.storage
+      .from('story-images')
+      .getPublicUrl(path).data.publicUrl;
+
+    const {error} = await db
+      .from('site_settings')
+      .update({
+        value:url,
+        updated_at:new Date().toISOString()
+      })
+      .eq('key','home_cover_url');
+
+    if(error)throw error;
+
+    setHomeCover(url);
+
+    const preview = $('home-cover-preview');
+    const placeholder = $('home-cover-placeholder');
+
+    preview.src = url;
+    preview.hidden = false;
+
+    if(placeholder)placeholder.hidden = true;
+
+    input.value = '';
+
+    message.textContent = 'Đã cập nhật ảnh bìa thành công!';
+    toast('Đã thay đổi ảnh bìa trang chủ.');
+
+  }catch(err){
+    console.error('Lỗi lưu ảnh bìa:',err);
+    message.textContent =
+      'Không thể lưu ảnh bìa: '+err.message;
+  }finally{
+    button.disabled = false;
+  }
+}
 function authTab(m){mode=m;$('auth-title').textContent=m==='login'?'Đăng nhập':'Tạo tài khoản';$('auth-submit').textContent=m==='login'?'Đăng nhập':'Đăng ký';$('login-tab').classList.toggle('selected',m==='login');$('signup-tab').classList.toggle('selected',m==='signup');$('auth-message').textContent=''}
 async function refresh(){
   if(!db)return;
@@ -819,15 +998,21 @@ function tab(name){
   $('admin-list').hidden=name!=='list';
   $('admin-editor').hidden=name!=='editor';
   $('admin-map').hidden=name!=='map';
-if(name==='map'){
-  renderAdminMapStories();
+  $('admin-settings').hidden=name!=='settings';
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      initAdminMapPicker();
+  if(name==='map'){
+    renderAdminMapStories();
+
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        initAdminMapPicker();
+      });
     });
-  });
-}
+  }
+
+  if(name==='settings'){
+    loadHomeCoverSettings();
+  }
 }
 function updateAdminStats(data){
   const total=data.length;
@@ -2141,8 +2326,9 @@ list.appendChild(optionsBox);
 
 async function init(){
  
-  initTheme();
-  await load();
+ initTheme();
+await load();
+await loadHomeCover();
 const searchInput=$('search-input');
 const searchCategory=$('search-category');
 const searchSort=$('search-sort');
@@ -2435,6 +2621,39 @@ if (videoInput) {
   videoInput.onchange = e => {
     videoFile = e.target.files[0] || null;
   };
+}
+  // Chọn và xem trước ảnh bìa
+const homeCoverInput = $('home-cover-upload');
+
+if(homeCoverInput){
+  homeCoverInput.onchange = e=>{
+    const file = e.target.files[0];
+    if(!file)return;
+
+    const preview = $('home-cover-preview');
+    const placeholder = $('home-cover-placeholder');
+    const message = $('home-cover-message');
+
+    if(!file.type.startsWith('image/')){
+      message.textContent = 'Vui lòng chọn một file hình ảnh.';
+      e.target.value = '';
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+
+    preview.src = url;
+    preview.hidden = false;
+
+    if(placeholder)placeholder.hidden = true;
+    if(message)message.textContent = 'Ảnh xem trước. Nhấn Lưu ảnh bìa để cập nhật.';
+  };
+}
+
+const saveCoverButton = $('save-home-cover');
+
+if(saveCoverButton){
+  saveCoverButton.onclick = saveHomeCover;
 }
 $('avatar-upload').onchange=async e=>{
     const file=e.target.files[0];
