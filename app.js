@@ -1880,6 +1880,8 @@ function launchQuizConfetti(){
   setTimeout(()=>{
     container.remove();
   }, 6500);
+  window.testQuizConfetti = launchQuizConfetti;
+window.testQuizSound = playQuizSound;
 }
 
   // Màn hình kết quả
