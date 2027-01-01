@@ -1454,3 +1454,7 @@ header {
     min-height: 400px !important;
   }
 }
+.leaflet-overlay-pane .leaflet-interactive {
+  fill-opacity: 1 !important;
+  stroke-opacity: 1 !important;
+}
