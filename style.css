@@ -1365,3 +1365,58 @@ header .brand > div {
   color: #a58b6b;
   font-style: italic;
 }
+/* ===== FIX RESPONSIVE TRANG CHỦ VIETALES ===== */
+
+@media (min-width: 761px) {
+
+  .page[data-section="trang-chu"] {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .page[data-section="trang-chu"] .hero {
+    width: 100%;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  }
+
+  .page[data-section="trang-chu"] .home-cover-wrap {
+    width: 100%;
+    max-width: 600px;
+    min-width: 0;
+  }
+
+  .page[data-section="trang-chu"] > .content {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  .page[data-section="trang-chu"] .search-panel {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .page[data-section="trang-chu"] #search-results {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .page[data-section="trang-chu"] #search-results .card {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .page[data-section="trang-chu"] .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .page[data-section="trang-chu"] #search-results {
+    grid-template-columns: 1fr;
+  }
+}
