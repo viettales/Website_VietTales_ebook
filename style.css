@@ -1458,3 +1458,43 @@ header {
   fill-opacity: 1 !important;
   stroke-opacity: 1 !important;
 }
+
+.quiz-bulk-import{
+  background:#fff8ed;
+  border:1px solid #e8d3b5;
+  border-radius:14px;
+  padding:18px;
+  margin:18px 0;
+}
+
+.quiz-bulk-import h3{
+  color:#813c33;
+  margin:0 0 8px;
+}
+
+.quiz-bulk-import p{
+  color:#74766d;
+  margin:8px 0 12px;
+}
+
+#quiz-bulk-text{
+  width:100%;
+  min-height:260px;
+  padding:14px;
+  border:1px solid #dfcbb0;
+  border-radius:10px;
+  font:14px/1.7 inherit;
+  resize:vertical;
+  background:#fff;
+  margin-bottom:12px;
+}
+
+#quiz-bulk-parse{
+  width:100%;
+  padding:12px;
+}
+
+#quiz-bulk-message{
+  font-weight:600;
+  color:#39764b;
+}
