@@ -349,11 +349,10 @@ L.tileLayer(
 function showWholeVietnam() {
   if (!folkMap) return;
 
-  folkMap.fitBounds(
-    [[9.35, 105.45], [10.65, 106.95]],
+  folkMap.setView(
+    [10.05, 106.2],
+    9,
     {
-      padding: [25, 25],
-      maxZoom: 11,
       animate: true,
       duration: 0.8
     }
