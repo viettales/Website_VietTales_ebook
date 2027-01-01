@@ -1597,11 +1597,10 @@ console.log('[QUIZ] Dữ liệu:', quizzes, 'Lỗi:', error);
 
   return questions;
 }
-  
+ 
 function parseBulkQuiz(){
   const input = $('quiz-bulk-text');
   const message = $('quiz-bulk-message');
-
   const text = input.value.trim();
 
   if(!text){
@@ -1614,106 +1613,86 @@ function parseBulkQuiz(){
   )];
 
   if(starts.length !== 5){
-    message.textContent = 'Cần có đúng 5 câu hỏi. Hiện tìm thấy: ' + starts.length;
+    message.textContent = `Cần đúng 5 câu hỏi. Tìm thấy ${starts.length} câu.`;
     return;
   }
 
-  const parts = starts.map((match,index)=>{
-    const start = match.index + match[0].length;
-    const end = index < starts.length - 1
-      ? starts[index + 1].index
-      : text.length;
-
-    return text.slice(start,end).trim();
-  });
-
   const questions = [];
 
-  for(let i=0;i<parts.length;i++){
-    const part = parts[i];
+  for(let i=0;i<5;i++){
+    const start = starts[i].index + starts[i][0].length;
+    const end = i<4 ? starts[i+1].index : text.length;
+    const part = text.slice(start,end).trim();
 
-    const optionPositions = [...part.matchAll(
+    const options = [...part.matchAll(
       /(?:^|\n)\s*([ABCD])\s*[.)]\s*/gi
     )];
 
-    if(optionPositions.length !== 4){
-      message.textContent = `Câu ${i+1}: Cần có đủ 4 đáp án A, B, C, D.`;
+    if(options.length!==4){
+      message.textContent = `Câu ${i+1}: Thiếu hoặc trùng đáp án A, B, C, D.`;
       return;
     }
 
-    const question = part
-      .slice(0,optionPositions[0].index)
-      .trim();
-
-    const options = {};
-
-    for(let j=0;j<optionPositions.length;j++){
-      const match = optionPositions[j];
-      const start = match.index + match[0].length;
-      const end = j < 3
-        ? optionPositions[j+1].index
-        : part.length;
-
-      const value = part.slice(start,end).trim();
-
-      const letter = match[1].toUpperCase();
-
-      if(letter in options){
-        message.textContent = `Câu ${i+1}: Bị trùng đáp án ${letter}.`;
-        return;
-      }
-
-      options[letter] = value;
-    }
-
-    const remaining = part.slice(
-      optionPositions[3].index + optionPositions[3][0].length
-    );
-
-    const answerMatch = remaining.match(
+    const answerMatch = part.match(
       /(?:^|\n)\s*(?:Đáp án đúng|Đáp án)\s*:\s*([ABCD])\b/i
     );
 
-    const explanationMatch = remaining.match(
+    const explanationMatch = part.match(
       /(?:^|\n)\s*Giải thích\s*:\s*([\s\S]*)/i
     );
 
-    if(!question || !answerMatch || !explanationMatch){
-      message.textContent = `Câu ${i+1}: Thiếu câu hỏi, đáp án đúng hoặc giải thích.`;
+    if(!answerMatch || !explanationMatch){
+      message.textContent = `Câu ${i+1}: Thiếu đáp án hoặc giải thích.`;
       return;
     }
 
-    const correct = answerMatch[1].toUpperCase();
+    const answerPosition = answerMatch.index;
+    const question = part.slice(0,options[0].index).trim();
+    const values = {};
+
+    for(let j=0;j<4;j++){
+      const current = options[j];
+      const valueStart = current.index + current[0].length;
+
+      const valueEnd = j<3
+        ? options[j+1].index
+        : answerPosition;
+
+      values[current[1].toUpperCase()] =
+        part.slice(valueStart,valueEnd).trim();
+    }
+
     const explanation = explanationMatch[1].trim();
 
     if(
-      !options.A ||
-      !options.B ||
-      !options.C ||
-      !options.D ||
+      !question ||
+      !values.A ||
+      !values.B ||
+      !values.C ||
+      !values.D ||
       !explanation
     ){
-      message.textContent = `Câu ${i+1}: Có nội dung bị bỏ trống.`;
+      message.textContent = `Câu ${i+1}: Có nội dung bị thiếu.`;
       return;
     }
 
     questions.push({
       question,
-      option_a: options.A,
-      option_b: options.B,
-      option_c: options.C,
-      option_d: options.D,
-      correct_option: correct,
+      option_a:values.A,
+      option_b:values.B,
+      option_c:values.C,
+      option_d:values.D,
+      correct_option:answerMatch[1].toUpperCase(),
       explanation
     });
   }
 
-  const normalized = questions.map(q =>
+  const normalized = questions.map(q=>
     q.question.toLowerCase().replace(/\s+/g,' ')
   );
 
-  if(new Set(normalized).size !== 5){
-    message.textContent = 'Có câu hỏi bị trùng nội dung.';
+  if(new Set(normalized).size!==5){
+    message.textContent='Có câu hỏi bị trùng.';
     return;
   }
 
@@ -1721,25 +1700,32 @@ function parseBulkQuiz(){
     '#quiz-questions-editor .quiz-question'
   );
 
-  if(blocks.length !== 5){
-    message.textContent = 'Không tìm thấy đủ 5 khung câu hỏi.';
+  if(blocks.length!==5){
+    message.textContent='Không tìm thấy đủ 5 khung câu hỏi.';
     return;
   }
 
-  questions.forEach((q,index)=>{
-    const block = blocks[index];
+  questions.forEach((q,i)=>{
+    const b=blocks[i];
 
-    block.querySelector('.quiz-question-text').value = q.question;
-    block.querySelector('.quiz-option-a').value = q.option_a;
-    block.querySelector('.quiz-option-b').value = q.option_b;
-    block.querySelector('.quiz-option-c').value = q.option_c;
-    block.querySelector('.quiz-option-d').value = q.option_d;
-    block.querySelector('.quiz-correct').value = q.correct_option;
-    block.querySelector('.quiz-explanation').value = q.explanation;
+    b.querySelector('.quiz-question-text').value=q.question;
+    b.querySelector('.quiz-option-a').value=q.option_a;
+    b.querySelector('.quiz-option-b').value=q.option_b;
+    b.querySelector('.quiz-option-c').value=q.option_c;
+    b.querySelector('.quiz-option-d').value=q.option_d;
+    b.querySelector('.quiz-correct').value=q.correct_option;
+    b.querySelector('.quiz-explanation').value=q.explanation;
   });
 
-  message.textContent = '✓ Đã phân tích thành công 5 câu hỏi! Em có thể kiểm tra bên dưới.';
+  message.textContent='✓ Đã nhập thành công 5 câu hỏi!';
 }
+
+document.addEventListener('click',function(e){
+  if(e.target.closest('#quiz-bulk-parse')){
+    parseBulkQuiz();
+  }
+});
+
 
 document.addEventListener('click',function(e){
   if(e.target.closest('#quiz-bulk-parse')){
