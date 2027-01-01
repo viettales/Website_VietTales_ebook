@@ -1435,3 +1435,19 @@ header {
   top: 0;
   z-index: 100;
 }
+/* ===== TANG KICH THUOC BAN DO VIETALES ===== */
+
+#folk-map {
+  width: 100% !important;
+  height: 560px !important;
+  min-height: 560px !important;
+  border-radius: 16px;
+}
+
+/* Giao dien dien thoai */
+@media (max-width: 600px) {
+  #folk-map {
+    height: 420px !important;
+    min-height: 420px !important;
+  }
+}
