@@ -111,30 +111,40 @@ function renderHistoricalRegionMarkers() {
       key: 'tra-vinh',
       name: 'Trà Vinh trước đây',
       position: [9.93, 106.34],
+       color: '#A64B3C',
       bounds: [[9.45, 10.35], [105.95, 106.75]]
     },
     {
       key: 'ben-tre',
       name: 'Bến Tre trước đây',
       position: [10.24, 106.38],
+        color: '#4F805B',
       bounds: [[9.75, 10.45], [105.95, 106.85]]
     },
     {
       key: 'vinh-long',
       name: 'Vĩnh Long trước đây',
       position: [10.25, 105.97],
+        color: '#C08B36',
       bounds: [[9.75, 10.55], [105.55, 106.35]]
     }
   ];
 
   places.forEach(function (place) {
-    const marker = L.marker(place.position);
+  const marker = L.circleMarker(place.position, {
+  radius: 10,
+  color: '#ffffff',
+  weight: 3,
+  fillColor: place.color,
+  fillOpacity: 1
+});
 
-    marker.bindTooltip(place.name, {
-      permanent: true,
-      direction: 'top',
-      offset: [0, -7]
-    });
+marker.bindTooltip(place.name, {
+  permanent: true,
+  direction: 'top',
+  offset: [0, -10],
+  className: 'folk-island-label'
+});
 
     marker.bindPopup(
       '<strong>' + place.name + '</strong><br>' +
