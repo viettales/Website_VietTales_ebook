@@ -1420,3 +1420,18 @@ header .brand > div {
     grid-template-columns: 1fr;
   }
 }
+/* Ảnh bìa cuộn bình thường theo trang */
+.home-cover-wrap,
+.home-cover-image {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  z-index: 1;
+}
+
+/* Thanh điều hướng luôn nằm phía trên */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
