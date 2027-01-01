@@ -131,13 +131,16 @@ function renderHistoricalRegionMarkers() {
   ];
 
   places.forEach(function (place) {
-  const marker = L.circleMarker(place.position, {
-  radius: 10,
+const marker = L.circleMarker(place.position, {
+  radius: 12,
+  stroke: true,
   color: '#ffffff',
   weight: 3,
+  fill: true,
   fillColor: place.color,
-  fillOpacity: 1
-});
+  fillOpacity: 1,
+  opacity: 1
+})
 
 marker.bindTooltip(place.name, {
   permanent: true,
