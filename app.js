@@ -350,10 +350,12 @@ function showWholeVietnam() {
   if (!folkMap) return;
 
   folkMap.fitBounds(
-    [[8.0, 102.0], [23.5, 110.0]],
+    [[9.35, 105.45], [10.65, 106.95]],
     {
-      padding: [20, 20],
-      animate: false
+      padding: [25, 25],
+      maxZoom: 11,
+      animate: true,
+      duration: 0.8
     }
   );
 }
@@ -448,7 +450,7 @@ function renderFolkMapMarkers() {
         [[minLat, minLng], [maxLat, maxLng]],
         {
           padding: [30, 30],
-          maxZoom: 11,
+          maxZoom: 13,
           animate: true,
           duration: 0.8
         }
